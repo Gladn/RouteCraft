@@ -38,6 +38,7 @@ export function TripMap({
   preferredArchiveId,
   driverView,
   onToggleDriverView,
+  guidance,
   children,
 }: {
   stops: TripStop[];
@@ -56,6 +57,7 @@ export function TripMap({
   preferredArchiveId?: string;
   driverView: boolean;
   onToggleDriverView: () => void;
+  guidance: ReactNode;
   children?: ReactNode;
 }) {
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -120,54 +122,57 @@ export function TripMap({
         mapTheme={mapTheme}
         driverView={driverView}
       />
-      <div className="trip-map-tools" aria-label="Управление картой поездки">
-        <MapModeSelector mode={mapMode} onChange={changeMapMode} compact />
-        <button
-          type="button"
-          className={cameraMode === "follow-gps" && locationIsLive ? "active" : ""}
-          disabled={!locationIsLive || !currentLocation}
-          aria-label="Следовать за моим местоположением"
-          title="Следовать за моим местоположением"
-          onClick={() => { setManualBaseMode("follow-gps"); onCameraModeChange("follow-gps"); }}
-        >
-          <Crosshair size={18} /> <span>Следовать за мной</span>
-        </button>
-        <button
-          type="button"
-          className={cameraMode === "next-leg" ? "active" : ""}
-          aria-label="Следующая точка"
-          title="Показать дорогу до следующей точки"
-          disabled={!targetStop}
-          onClick={() => { setManualBaseMode("next-leg"); onCameraModeChange("next-leg"); }}
-        >
-          <Navigation size={18} /> <span>Следующая точка</span>
-        </button>
-        <button
-          type="button"
-          className={cameraMode === "overview" ? "active" : ""}
-          aria-label="На весь маршрут"
-          title="Показать весь маршрут"
-          onClick={() => { setManualBaseMode("overview"); onCameraModeChange("overview"); }}
-        >
-          <MapIcon size={18} /> <span>На весь маршрут</span>
-        </button>
-        <button
-          type="button"
-          className={driverView ? "active" : ""}
-          onClick={onToggleDriverView}
-          aria-label={driverView ? "Открыть панель управления поездкой" : "Вернуться в режим водителя"}
-          title={driverView ? "Открыть панель управления поездкой" : "Вернуться в режим водителя"}
-        >
-          <PanelRightOpen size={18} /> <span>{driverView ? "Управление" : "Режим водителя"}</span>
-        </button>
-        <button
-          type="button"
-          onClick={toggleFullscreen}
-          aria-label="Переключить полноэкранную карту"
-          title="Переключить полноэкранную карту"
-        >
-          {isFullscreen ? <Minimize2 size={18} /> : <Expand size={18} />}
-        </button>
+      <div className="trip-map-overlays">
+        {guidance}
+        <div className="trip-map-tools" aria-label="Управление картой поездки">
+          <MapModeSelector mode={mapMode} onChange={changeMapMode} compact />
+          <button
+            type="button"
+            className={cameraMode === "follow-gps" && locationIsLive ? "active" : ""}
+            disabled={!locationIsLive || !currentLocation}
+            aria-label="Следовать за моим местоположением"
+            title="Следовать за моим местоположением"
+            onClick={() => { setManualBaseMode("follow-gps"); onCameraModeChange("follow-gps"); }}
+          >
+            <Crosshair size={18} /> <span>Следовать за мной</span>
+          </button>
+          <button
+            type="button"
+            className={cameraMode === "next-leg" ? "active" : ""}
+            aria-label="Следующая точка"
+            title="Показать дорогу до следующей точки"
+            disabled={!targetStop}
+            onClick={() => { setManualBaseMode("next-leg"); onCameraModeChange("next-leg"); }}
+          >
+            <Navigation size={18} /> <span>Следующая точка</span>
+          </button>
+          <button
+            type="button"
+            className={cameraMode === "overview" ? "active" : ""}
+            aria-label="На весь маршрут"
+            title="Показать весь маршрут"
+            onClick={() => { setManualBaseMode("overview"); onCameraModeChange("overview"); }}
+          >
+            <MapIcon size={18} /> <span>На весь маршрут</span>
+          </button>
+          <button
+            type="button"
+            className={driverView ? "active" : ""}
+            onClick={onToggleDriverView}
+            aria-label={driverView ? "Открыть панель управления поездкой" : "Вернуться в режим водителя"}
+            title={driverView ? "Открыть панель управления поездкой" : "Вернуться в режим водителя"}
+          >
+            <PanelRightOpen size={18} /> <span>{driverView ? "Управление" : "Режим водителя"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label="Переключить полноэкранную карту"
+            title="Переключить полноэкранную карту"
+          >
+            {isFullscreen ? <Minimize2 size={18} /> : <Expand size={18} />}
+          </button>
+        </div>
       </div>
       {children}
     </div>

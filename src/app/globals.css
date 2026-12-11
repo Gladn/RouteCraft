@@ -419,7 +419,8 @@ body:has(.trip-page.driver-view) .connection-status.online { display: none; }
 .trip-map-shell .maplibregl-ctrl-group { overflow: hidden; border: 1px solid var(--color-border-strong); border-radius: 10px; box-shadow: 0 7px 20px rgba(0, 0, 0, .3); }
 .trip-map-shell .maplibregl-ctrl-group button { width: 40px; height: 40px; background-color: rgba(255, 255, 255, .94); }
 .trip-map-shell .maplibregl-ctrl-attrib { padding: 1px 4px; background: rgba(255, 255, 255, .8); font-size: 9px; }
-.trip-map-tools { position: absolute; z-index: 700; right: 13px; top: 13px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.trip-map-overlays { position: absolute; z-index: 720; inset: 13px 13px auto 14px; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(60%); align-items: start; gap: 12px; pointer-events: none; }
+.trip-map-tools { grid-column: 2; min-width: 0; pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
 .trip-map-tools button { min-height: 42px; padding: 0 12px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--color-border-strong); border-radius: 10px; color: var(--color-text); background: rgba(31, 33, 31, .94); box-shadow: 0 7px 20px rgba(0, 0, 0, .3); font-size: 10px; font-weight: 750; backdrop-filter: blur(8px); }
 .trip-map-tools button.active { color: #fff; border-color: var(--color-primary); background: var(--color-primary-soft); }
 .trip-map-tools button:disabled { opacity: .45; }
@@ -428,10 +429,10 @@ body:has(.trip-page.driver-view) .connection-status.online { display: none; }
 .trip-page.driver-view .trip-workspace { height: 100dvh; display: block; }
 .trip-page.driver-view .trip-map-column { width: 100%; height: 100dvh; }
 .trip-page.driver-view .trip-control-column { display: none; }
-.trip-page.driver-view .trip-map-tools { top: 82px; }
-.trip-page.driver-view .navigation-guidance { top: 82px; width: min(440px, calc(100% - 510px)); }
+.trip-page.driver-view .trip-map-overlays { top: 82px; }
+.trip-page.driver-view .navigation-guidance { max-width: 440px; }
 .trip-page.driver-view .maplibregl-ctrl-attrib { margin-bottom: 218px; }
-.navigation-guidance { position: absolute; z-index: 720; left: 14px; top: 14px; width: min(410px, calc(100% - 340px)); min-height: 88px; padding: 13px 14px; display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 12px; color: #f7faf7; border: 1px solid rgba(255, 255, 255, .16); border-radius: 15px; background: rgba(24, 27, 25, .94); box-shadow: 0 12px 34px rgba(0, 0, 0, .38); backdrop-filter: blur(12px); }
+.navigation-guidance { grid-column: 1; width: 100%; max-width: 410px; pointer-events: auto; min-height: 88px; padding: 13px 14px; display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 12px; color: #f7faf7; border: 1px solid rgba(255, 255, 255, .16); border-radius: 15px; background: rgba(24, 27, 25, .94); box-shadow: 0 12px 34px rgba(0, 0, 0, .38); backdrop-filter: blur(12px); }
 .navigation-guidance-icon { width: 54px; height: 54px; display: grid; place-items: center; color: #fff; border-radius: 14px; background: var(--color-primary); }
 .navigation-guidance-icon svg { width: 31px; height: 31px; stroke-width: 2.5; }
 .navigation-guidance-copy { min-width: 0; }
@@ -816,7 +817,7 @@ footer { text-align: center; color: var(--color-text-muted); font-size: 11px; pa
   .resume-trip-actions { grid-column: 1 / -1; justify-content: flex-end; }
   .trip-workspace { grid-template-columns: minmax(0, 1fr) 380px; }
   .trip-map-tools { flex-direction: column; align-items: flex-end; }
-  .navigation-guidance { width: min(370px, calc(100% - 155px)); }
+  .navigation-guidance { max-width: 370px; }
   .shared-route-grid { max-width: 720px; grid-template-columns: 1fr; }
   .shared-map-card .route-map { height: 480px; }
 }
@@ -828,13 +829,13 @@ footer { text-align: center; color: var(--color-text-muted); font-size: 11px; pa
   .trip-workspace { height: auto; display: block; }
   .trip-map-column { height: clamp(300px, 40dvh, 390px); min-height: 0; }
   .trip-control-column { padding: 10px; overflow: visible; border-top: 1px solid var(--color-border); border-left: 0; }
-  .trip-map-tools { top: 9px; right: 9px; }
-  .trip-map-tools { top: auto; bottom: 50px; flex-direction: column; }
+  .trip-map-overlays { display: contents; }
+  .trip-map-tools { position: absolute; z-index: 700; right: 9px; bottom: 50px; flex-direction: column; }
   .trip-map-tools button { width: 44px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
   .trip-map-tools button span { display: none; }
   .trip-map-shell .maplibregl-ctrl-group button { width: 42px; height: 42px; }
   .trip-gps-status { bottom: 11px; border-radius: 10px; }
-  .navigation-guidance { top: 9px; right: 9px; left: 9px; width: auto; min-height: 78px; padding: 10px 11px; grid-template-columns: 46px minmax(0, 1fr); gap: 9px; border-radius: 12px; }
+  .navigation-guidance { position: absolute; z-index: 720; top: 9px; right: 9px; left: 9px; width: auto; max-width: none; min-height: 78px; padding: 10px 11px; grid-template-columns: 46px minmax(0, 1fr); gap: 9px; border-radius: 12px; }
   .navigation-guidance-icon { width: 46px; height: 46px; border-radius: 11px; }
   .navigation-guidance-icon svg { width: 27px; height: 27px; }
   .navigation-guidance-distance { font-size: 16px; }
@@ -936,7 +937,7 @@ footer { text-align: center; color: var(--color-text-muted); font-size: 11px; pa
   .trip-page.driver-view { height: 100dvh; min-height: 100dvh; overflow: hidden; }
   .trip-page.driver-view .trip-header { height: 56px; }
   .trip-page.driver-view .trip-workspace, .trip-page.driver-view .trip-map-column { height: 100dvh; }
-  .trip-page.driver-view .navigation-guidance { top: 64px; right: 9px; left: 9px; width: auto; }
+  .trip-page.driver-view .navigation-guidance { top: 64px; max-width: none; }
   .trip-page.driver-view .trip-map-tools { top: 250px; right: 8px; bottom: auto; gap: 6px; }
   .trip-page.driver-view .trip-map-tools button { width: 42px; min-width: 42px; min-height: 42px; }
   .trip-page.driver-view .trip-map-shell .maplibregl-ctrl-group { display: none; }

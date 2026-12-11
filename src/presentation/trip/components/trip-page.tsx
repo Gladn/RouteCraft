@@ -145,15 +145,17 @@ export function TripPage() {
             preferredArchiveId={preferredArchiveId}
             driverView={driverView}
             onToggleDriverView={() => setDriverView((value) => !value)}
+            guidance={
+              <NavigationGuidance
+                tracking={tracking}
+                stop={currentStop}
+                geolocationStatus={geolocationStatus}
+                busy={busy}
+                onReroute={() => void active.reroute()}
+                laneGuidance={laneGuidance}
+              />
+            }
           >
-            <NavigationGuidance
-              tracking={tracking}
-              stop={currentStop}
-              geolocationStatus={geolocationStatus}
-              busy={busy}
-              onReroute={() => void active.reroute()}
-              laneGuidance={laneGuidance}
-            />
             {!driverView && gpsMessage && <p className={`trip-gps-status ${geolocationStatus}`}><span />{gpsMessage}</p>}
             {driverView && cameraMode !== "stop-detail" && (
               <DriverStopPanel
