@@ -1,0 +1,7 @@
+services:
+  routecraft:
+    image: ${ROUTECRAFT_APP_IMAGE:?Set the RouteCraft application image}
+  map-worker:
+    image: ${ROUTECRAFT_WORKER_IMAGE:?Set the RouteCraft worker image}
+  map-updater:
+    image: ${ROUTECRAFT_WORKER_IMAGE:?Set the RouteCraft worker image}

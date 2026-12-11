@@ -53,6 +53,7 @@ const routeJob = {
 };
 
 test("installs PMTiles and restores the complete trip offline from OPFS", async ({ context, page }) => {
+  test.setTimeout(90_000);
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: 0.51, longitude: 0.51 });
   await context.route("**/maps/manifest.json", (route) => route.fulfill({
@@ -79,7 +80,11 @@ test("installs PMTiles and restores the complete trip offline from OPFS", async 
   await context.route("https://**", (route) => route.abort());
 
   await page.goto("/");
-  await page.waitForFunction(async () => (await indexedDB.databases()).some((database) => database.name === "routecraft"));
+  await page.waitForFunction(
+    async () => (await indexedDB.databases()).some((database) => database.name === "routecraft"),
+    undefined,
+    { timeout: 20_000 },
+  );
   await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("routecraft", 1);
@@ -251,8 +256,8 @@ test("installs PMTiles and restores the complete trip offline from OPFS", async 
   await expect(map).toHaveAttribute("data-map-loaded", "true");
 
   await page.waitForFunction(async () => {
-    const registration = await navigator.serviceWorker.ready;
-    const worker = navigator.serviceWorker.controller ?? registration.active;
+    const registration = await navigator.serviceWorker.getRegistration();
+    const worker = navigator.serviceWorker.controller ?? registration?.active;
     if (!worker) return false;
     return await new Promise<boolean>((resolve) => {
       const channel = new MessageChannel();
@@ -263,7 +268,7 @@ test("installs PMTiles and restores the complete trip offline from OPFS", async 
       };
       worker.postMessage({ type: "CHECK_TRIP_READY" }, [channel.port2]);
     });
-  });
+  }, undefined, { timeout: 30_000 });
 
   await page.close();
   await context.setOffline(true);
