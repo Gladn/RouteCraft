@@ -27,9 +27,9 @@ async function mockMapAssets(context: BrowserContext, regions: unknown[] = []) {
 }
 
 async function preparePlanner(page: import("@playwright/test").Page) {
-  await page.goto("/?visual-test=1");
+  await page.goto("/offline");
   await seedVisualPlannerRoute(page);
-  await page.reload();
+  await page.goto("/?visual-test=1");
   const map = page.locator("[data-map-rendering-status='remote-ready']");
   await expect(map).toHaveAttribute("data-road-layer-ready", "true");
   await expect(map).toHaveAttribute("data-rendered-road-features", /[1-9]\d*/);
@@ -171,9 +171,9 @@ test("installed local PMTiles renders the complete offline style", async ({ cont
     });
   });
   await context.route("**/maps/routes/map-bbbbbbbbbbbbbbbbbbbbbbbb-s001.pmtiles", (route) => route.fulfill({ status: 200, contentType: "application/vnd.pmtiles", headers: { "Content-Length": String(detailFixture.byteLength) }, body: detailFixture }));
-  await page.goto("/?visual-test=1");
+  await page.goto("/offline");
   await seedVisualPlannerRoute(page);
-  await page.reload();
+  await page.goto("/?visual-test=1");
   expect(packageRequests).toBe(0);
   const download = page.getByRole("button", { name: "Скачать карту маршрута" });
   await expect(download).toBeVisible();

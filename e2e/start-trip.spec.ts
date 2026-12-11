@@ -10,7 +10,7 @@ test("starts a prepared trip even when preference storage and offline preparatio
       return originalGetItem.call(this, key);
     };
   });
-  await page.goto("/");
+  await page.goto("/offline");
   await page.waitForFunction(async () => (await indexedDB.databases()).some((database) => database.name === "routecraft"));
   await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -81,7 +81,7 @@ test("starts a prepared trip even when preference storage and offline preparatio
     database.close();
   });
 
-  await page.reload();
+  await page.goto("/");
   const settings = page.getByRole("region", { name: "Настройки перед поездкой" });
   await expect(settings).toBeVisible();
   await expect(settings.getByRole("switch", { name: "Не выключать экран во время поездки" })).toBeVisible();
