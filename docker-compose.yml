@@ -1,0 +1,110 @@
+version: "3.8"
+
+services:
+  routecraft:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        NEXT_PUBLIC_BASEMAP_PMTILES_URL: /maps/global/v4.pmtiles
+    container_name: routecraft
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      ROUTECRAFT_DB_PATH: /data/routecraft/db/routecraft.db
+      ROUTECRAFT_MAPS_PATH: /data/routecraft/maps
+      ROUTECRAFT_MAPS_MANIFEST_PATH: /data/routecraft/maps/manifest.json
+      ROUTECRAFT_BACKUPS_PATH: /data/routecraft/backups
+      NODE_OPTIONS: --max-old-space-size=768
+      TRUSTED_PROXY_HEADER: none
+      NOMINATIM_BASE_URL: ${NOMINATIM_BASE_URL:-https://nominatim.openstreetmap.org}
+      ARCGIS_GEOCODING_BASE_URL: ${ARCGIS_GEOCODING_BASE_URL:-https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer}
+      GEOCODING_PROVIDER: ${GEOCODING_PROVIDER:-auto}
+      OSRM_BASE_URL: ${OSRM_BASE_URL:-https://router.project-osrm.org}
+      GEOCODING_COUNTRY_CODES: ${GEOCODING_COUNTRY_CODES:-ru,kz}
+      APP_USER_AGENT: ${APP_USER_AGENT:-RouteCraft/1.0}
+      EXTERNAL_API_TIMEOUT_MS: ${EXTERNAL_API_TIMEOUT_MS:-10000}
+      BASEMAP_PMTILES_UPSTREAM_URL: ${BASEMAP_PMTILES_UPSTREAM_URL:-https://data.source.coop/protomaps/openstreetmap/v4.pmtiles}
+      BASEMAP_PROXY_TIMEOUT_MS: ${BASEMAP_PROXY_TIMEOUT_MS:-15000}
+    ports:
+      - "80:3000"
+    volumes:
+      - /data/routecraft/db:/data/routecraft/db
+      - /data/routecraft/maps:/data/routecraft/maps:ro
+      - /data/routecraft/backups:/data/routecraft/backups
+    mem_limit: 1200m
+    cpus: 1.5
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  map-updater:
+    build:
+      context: .
+      dockerfile: Dockerfile.map-updater
+    init: true
+    environment:
+      ROUTECRAFT_MAPS_PATH: /data/routecraft/maps
+      ROUTECRAFT_MAPS_MANIFEST_PATH: /data/routecraft/maps/manifest.json
+      ROUTECRAFT_REGIONS_CONFIG: /app/config/offline-regions.json
+      ROUTECRAFT_MAP_RETENTION_COUNT: 2
+      ROUTECRAFT_BASE_URL: http://routecraft:3000
+      NODE_OPTIONS: --max-old-space-size=384
+      PMTILES_BIN: /usr/local/bin/pmtiles
+    volumes:
+      - /data/routecraft/maps:/data/routecraft/maps
+    mem_limit: 900m
+    cpus: 1.0
+    profiles:
+      - maps
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  map-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.map-updater
+    container_name: routecraft-map-worker
+    restart: unless-stopped
+    init: true
+    entrypoint: ["node", "/app/scripts/route-map-worker.mjs"]
+    environment:
+      ROUTECRAFT_DB_PATH: /data/routecraft/db/routecraft.db
+      ROUTECRAFT_MAPS_PATH: /data/routecraft/maps
+      ROUTECRAFT_ROUTE_MAP_CONFIG: /app/config/offline-route-maps.json
+      BASEMAP_PMTILES_UPSTREAM_URL: ${BASEMAP_PMTILES_UPSTREAM_URL:-https://data.source.coop/protomaps/openstreetmap/v4.pmtiles}
+      PMTILES_BIN: /usr/local/bin/pmtiles
+      NODE_OPTIONS: --max-old-space-size=384
+    volumes:
+      - /data/routecraft/db:/data/routecraft/db
+      - /data/routecraft/maps:/data/routecraft/maps
+    mem_limit: 700m
+    cpus: 1.0
+    depends_on:
+      - routecraft
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

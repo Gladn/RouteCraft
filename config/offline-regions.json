@@ -1,0 +1,34 @@
+{
+  "regions": [
+    {
+      "id": "kz-almaty",
+      "country": "KZ",
+      "name": "Алматы",
+      "bounds": [76.55, 42.95, 77.35, 43.55],
+      "minZoom": 0,
+      "maxZoom": 15,
+      "enabled": true,
+      "expectedSizeBytes": 67108864
+    },
+    {
+      "id": "kz-astana",
+      "country": "KZ",
+      "name": "Астана",
+      "bounds": [71.10, 50.80, 71.90, 51.42],
+      "minZoom": 0,
+      "maxZoom": 15,
+      "enabled": false,
+      "expectedSizeBytes": 536870912
+    },
+    {
+      "id": "kz-shymkent",
+      "country": "KZ",
+      "name": "Шымкент",
+      "bounds": [69.20, 42.02, 70.03, 42.60],
+      "minZoom": 0,
+      "maxZoom": 15,
+      "enabled": false,
+      "expectedSizeBytes": 536870912
+    }
+  ]
+}

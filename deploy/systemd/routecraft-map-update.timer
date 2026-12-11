@@ -1,0 +1,11 @@
+[Unit]
+Description=Run RouteCraft PMTiles update monthly
+
+[Timer]
+OnCalendar=monthly
+Persistent=true
+RandomizedDelaySec=12h
+Unit=routecraft-map-update.service
+
+[Install]
+WantedBy=timers.target

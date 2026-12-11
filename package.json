@@ -1,0 +1,50 @@
+{
+  "name": "routecraft",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13 <23"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/write-pwa-chunk-manifest.mjs && node scripts/build-service-worker.mjs && node scripts/prepare-standalone.mjs",
+    "start": "node scripts/start-standalone.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:build": "npm run build && playwright test",
+    "benchmark": "vitest run --config vitest.benchmark.config.ts",
+    "inspect:map-source": "node scripts/inspect-pmtiles-source.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.2.0",
+    "@protomaps/basemaps": "^5.7.2",
+    "lucide-react": "^1.24.0",
+    "maplibre-gl": "^5.24.0",
+    "next": "^16.2.10",
+    "pmtiles": "^4.4.1",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "read-excel-file": "^9.3.1",
+    "write-excel-file": "^4.1.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@tailwindcss/postcss": "^4.3.2",
+    "@types/node": "^22.20.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "^16.2.10",
+    "fake-indexeddb": "^6.2.5",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "postcss": "8.5.17"
+  }
+}
